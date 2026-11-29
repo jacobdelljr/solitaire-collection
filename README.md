@@ -1,72 +1,91 @@
 # Solitaire Collection
 
-Solitaire Collection is a Java card game project with Klondike and Spider Solitaire. The current application provides game logic and a console demonstration; a JavaFX desktop interface is planned for Step 7.
+Solitaire Collection is a JavaFX desktop application for Klondike and Spider Solitaire.
 
-This project is being developed for CSC 360: Software Development with AI at Eastern Connecticut State University. The goal is to build a functional application while applying object-oriented design, unit testing, test-driven development, and version control.
+This project was developed as coursework for CSC 360: Software Development with AI at Eastern Connecticut State University.
 
 ## Game Modes
 
 ### Klondike Solitaire
+
 - Turn 1 or Turn 3 card draw
 - Standard seven-column tableau and four foundations
+- Tableau builds down in alternating colors; only Kings can fill empty columns
+- Foundations build up by suit from Ace to King; complete all four to win
+- Only the top waste card is playable
 - Unlimited stock recycling
 
 ### Spider Solitaire
+
 - One-suit, two-suit, or four-suit games
 - Standard ten-column tableau
+- Tableau builds down regardless of suit; any card or valid sequence can fill an empty column
 - Same-suit descending sequences can be moved together
-- Completed same-suit King-to-Ace sequences are removed from play
+- Completed same-suit King-to-Ace sequences are removed from play; complete eight to win
 - Stock deals one card to each column when all columns are nonempty
 
 ## Implemented Features
 
+- Custom typographic playing-card faces and backs with a royal navy interface
+- JavaFX mode-selection menu and interactive game boards
+- Drag-and-drop and click-to-move card interactions
 - Shuffled new games and game-specific move validation
 - Klondike stock draws and unlimited recycling
 - Spider stock row deals and automatic completed-run removal
 - Automatic exposure of newly uncovered tableau cards
-- Move counting and win detection (four full Klondike foundations or eight completed Spider runs)
-
-## Planned Features
-
-- JavaFX interface and drag-and-drop card movement
-- Custom card faces and backs
-- New game and restart controls
-- Undo moves
-- Game timer
-
-The application will use a simple interface with a dark green playing surface. The focus is on clear card layouts, responsive controls, and consistent gameplay across both modes.
+- Undo for moves and stock actions, including automatic flips and run removals
+- Animated initial deals, Klondike Turn 3 draws, and Spider stock deals
+- Win detection and a game-completion message
+- Confirmation before returning to the menu or closing an active game
 
 ## Design
 
-The game logic is independent of JavaFX and is tested with JUnit. Both game modes share core classes for cards and piles, while Klondike and Spider implement their own rules.
+The game logic is separate from the JavaFX presentation layer and is tested independently with JUnit 5. Both game modes share core classes for cards and piles, while Klondike and Spider implement their own rules.
 
-The class diagram is generated automatically from `com.jd.solitaireapp`, including JavaFX components, during Maven's `process-classes` phase. Run `.\mvnw.cmd clean test-compile` from `solitaire-app` to generate `solitaire-app/target/generated-docs/classes.puml` (path relative to the repository root).
+## Project Structure
+
+```text
+.github/workflows/                         # GitHub Actions build and reports
+solitaire-app/
+├── src/main/java/com/jd/solitaireapp/      # Game model and entry points
+│   └── ui/                               # JavaFX views and interactions
+├── src/main/resources/                   # Card artwork and stylesheets
+├── src/test/java/                        # Game model tests
+├── pom.xml                               # Build, coverage, and documentation
+├── mvnw
+└── mvnw.cmd                              # Maven Wrapper
+```
 
 ## Technology
 
 - Java 23
-- JavaFX (interface planned)
+- JavaFX 21
 - Apache Maven
-- JUnit
-- JaCoCo
-- PlantUML
-- Git and GitHub
+- JUnit 5
+- JaCoCo coverage reports and verification
+- PlantUML class diagram generation
+- Git and GitHub Actions
 
 ## Development
 
-With JDK 23 installed and `JAVA_HOME` set, run these Maven Wrapper commands from the repository root in PowerShell:
+With JDK 23 installed and `JAVA_HOME` set, change into `solitaire-app` from the repository root. Run the Maven Wrapper commands from that directory in PowerShell:
 
 ```powershell
 cd solitaire-app
-.\mvnw.cmd clean package     # Build and run JUnit tests
-.\mvnw.cmd clean test site   # Run tests and generate JavaDoc/JaCoCo reports
-.\mvnw.cmd compile exec:java # Run the console demonstration
+.\mvnw.cmd javafx:run          # Launch the JavaFX application
+.\mvnw.cmd clean verify        # Run tests and enforce coverage thresholds
+.\mvnw.cmd clean verify site   # Also generate JavaDoc and JaCoCo reports
+.\mvnw.cmd clean process-classes # Generate the PlantUML class diagram
 ```
 
-On macOS/Linux, replace `.\mvnw.cmd` with `sh ./mvnw`. Reports are generated at `solitaire-app/target/site/reports/apidocs/index.html` (JavaDoc) and `solitaire-app/target/site/jacoco/index.html` (JaCoCo). GitHub Actions also runs tests and generates these reports on each push. The generated UML diagram resides in `target` and is excluded from Git.
+On macOS/Linux, replace `.\mvnw.cmd` with `sh ./mvnw`. Each `clean` command removes previous build output; run the commands individually as needed.
 
-## Status
+Generated output paths, relative to `solitaire-app`:
 
-Klondike Turn 1/Turn 3 and Spider with 1, 2, or 4 suits are implemented in `solitaire-app`. Step 7 will add the JavaFX interface.
+- JavaDoc: `target/site/reports/apidocs/index.html`
+- JaCoCo: `target/site/jacoco/index.html`
+- PlantUML: `target/generated-docs/classes.puml`
 
-Undo is still unimplemented in this checkout: `GameSnapshot` stores no state, capture/restore and `undo()` throw `UnsupportedOperationException`, and undo history is never populated. The console demonstration covers Turn 1 and one-suit Spider and still prints outdated Step 4/6 notices.
+The class diagram is generated from `com.jd.solitaireapp`, including JavaFX components, during Maven's `process-classes` phase. Coverage verification requires 80% instruction and 70% branch coverage for application logic, excluding the JavaFX UI and application entry point. Reports include those presentation classes.
+
+GitHub Actions runs `clean verify site` on each push. Generated build artifacts under `target/` are excluded from Git.
